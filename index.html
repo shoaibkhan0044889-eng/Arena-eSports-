@@ -137,5 +137,23 @@ document.getElementById("message").textContent="Registration saved on this devic
 this.reset();
 });
 </script>
+  <script type="module">to 
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyANxoqFwKTEM6MN3wLKoUufSjiOHKpGGjo",
+    authDomain: "arena-esports-4e048.firebaseapp.com",
+    projectId: "arena-esports-4e048",
+    storageBucket: "arena-esports-4e048.firebasestorage.app",
+    messagingSenderId: "164974122528",
+    appId: "1:164974122528:web:dba2a18d046c1fed5e4e45"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  console.log("Firebase connected!");
+  </script>
 </body>
 </html>
