@@ -146,6 +146,55 @@ function register(mode) {
 }
 
 window.register = register;
+  let selectedTournament = null;
+
+function joinTournament(t) {
+  selectedTournament = t;
+
+  document.getElementById("selectedTournament").textContent =
+    t.name;
+
+  document.getElementById("joinMessage").textContent = "";
+
+  document.getElementById("tournamentJoinForm").style.display = "block";
+
+  document.getElementById("tournamentJoinForm").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+async function submitTournamentRegistration() {
+
+  const gameName = document.getElementById("joinGameName").value.trim();
+  const uid = document.getElementById("joinUID").value.trim();
+  const mobile = document.getElementById("joinMobile").value.trim();
+  const msg = document.getElementById("joinMessage");
+
+  if (!selectedTournament || !gameName || !uid ||
+      !/^[0-9]{10}$/.test(mobile)) {
+    msg.textContent = "Please enter valid details!";
+    return;
+  }
+
+  try {
+    await addDoc(collection(db, "tournamentRegistrations"), {
+      tournamentId: selectedTournament.id,
+      tournamentName: selectedTournament.name,
+      gameName: gameName,
+      uid: uid,
+      mobile: mobile,
+      createdAt: new Date().toISOString()
+    });
+
+    msg.textContent = "Registration Successful! 🎉";
+
+  } catch (error) {
+    console.error(error);
+    msg.textContent = "Registration Failed! Try Again.";
+  }
+}
+
+window.submitTournamentRegistration = submitTournamentRegistration;
   async function loadLeaderboard() {
   const tbody = document.getElementById("leaderboardData");
 
@@ -358,6 +407,29 @@ document.getElementById("registrationForm").addEventListener("submit", async fun
       </tbody>
     </table>
   </div>
+  </div>
+  <div class="box" id="tournamentJoinForm" style="display:none;">
+
+  <h2>🎮 JOIN TOURNAMENT</h2>
+
+  <h3 id="selectedTournament"></h3>
+
+  <input type="text" id="joinGameName"
+    placeholder="Free Fire Game Name">
+
+  <input type="text" id="joinUID"
+    placeholder="Free Fire UID">
+
+  <input type="tel" id="joinMobile"
+    placeholder="10 Digit Mobile Number"
+    maxlength="10">
+
+  <button onclick="submitTournamentRegistration()">
+    SUBMIT REGISTRATION
+  </button>
+
+  <p id="joinMessage"></p>
+
   </div>
 </body>
 </html>
