@@ -117,13 +117,13 @@ footer{text-align:center;padding:30px;background:#101a2b;color:#00eaff}
 </footer>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
-
 import {
   getFirestore,
   collection,
   addDoc,
   doc,
-  getDoc
+  getDoc,
+  getDocs
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -146,6 +146,52 @@ function register(mode) {
 }
 
 window.register = register;
+  async function loadLeaderboard() {
+  const tbody = document.getElementById("leaderboardData");
+
+  try {
+    const snapshot = await getDocs(collection(db, "leaderboard"));
+
+    if (snapshot.empty) {
+      tbody.innerHTML = "<tr><td colspan='5'>No results yet.</td></tr>";
+      return;
+    }
+
+    const players = [];
+
+    snapshot.forEach((player) => {
+      players.push(player.data());
+    });
+
+    players.sort((a, b) => a.rank - b.rank);
+
+    tbody.innerHTML = "";
+
+    players.forEach((player) => {
+      const row = document.createElement("tr");
+
+      [
+        player.rank,
+        player.name,
+        player.uid,
+        player.kills,
+        player.points
+      ].forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+
+      tbody.appendChild(row);
+    });
+
+  } catch (error) {
+    console.error(error);
+    tbody.innerHTML = "<tr><td colspan='5'>Unable to load leaderboard.</td></tr>";
+  }
+}
+
+loadLeaderboard();
 async function checkAccess() {
   const code = document.getElementById("accessCode").value.trim();
   const msg = document.getElementById("accessMessage");
