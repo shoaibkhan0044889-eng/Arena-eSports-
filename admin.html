@@ -233,6 +233,45 @@ document.getElementById("saveLeaderboard").onclick = async () => {
     msg.textContent = "Failed to save result!";
   }
 };
+  document.getElementById("createTournament").onclick = async () => {
+
+  const name = document.getElementById("tName").value.trim();
+  const date = document.getElementById("tDate").value;
+  const time = document.getElementById("tTime").value;
+  const mode = document.getElementById("tMode").value;
+  const fee = Number(document.getElementById("tFee").value);
+  const prize = Number(document.getElementById("tPrize").value);
+  const msg = document.getElementById("tMessage");
+
+  if (!name || !date || !time ||
+      document.getElementById("tFee").value === "" ||
+      document.getElementById("tPrize").value === "" ||
+      fee < 0 || prize < 0) {
+    msg.textContent = "Please fill all tournament details!";
+    return;
+  }
+
+  try {
+    const tournamentId = Date.now().toString();
+
+    await setDoc(doc(db, "tournaments", tournamentId), {
+      name: name,
+      date: date,
+      time: time,
+      mode: mode,
+      fee: fee,
+      prize: prize,
+      status: "Upcoming",
+      createdAt: new Date().toISOString()
+    });
+
+    msg.textContent = "Tournament created successfully! 🎉";
+
+  } catch (error) {
+    console.error(error);
+    msg.textContent = "Failed to create tournament!";
+  }
+};
 const loginBox=document.getElementById("loginBox");
 const dashboard=document.getElementById("dashboard");
 const message=document.getElementById("message");
