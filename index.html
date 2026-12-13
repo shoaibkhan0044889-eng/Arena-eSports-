@@ -146,7 +146,46 @@ function register(mode) {
 }
 
 window.register = register;
+async function checkAccess() {
+  const code = document.getElementById("accessCode").value.trim();
+  const msg = document.getElementById("accessMessage");
+  const roomInfo = document.getElementById("roomInfo");
 
+  roomInfo.style.display = "none";
+
+  if (!code) {
+    msg.textContent = "Please enter your Access Code!";
+    return;
+  }
+
+  try {
+    const snap = await getDoc(doc(db, "roomAccess", code));
+
+    if (!snap.exists()) {
+      msg.textContent = "Invalid Access Code!";
+      return;
+    }
+
+    const data = snap.data();
+
+    if (data.accessCode !== code) {
+      msg.textContent = "Invalid Access Code!";
+      return;
+    }
+
+    document.getElementById("showRoomId").textContent = data.roomId;
+    document.getElementById("showRoomPassword").textContent = data.roomPassword;
+
+    msg.textContent = "Access Granted!";
+    roomInfo.style.display = "block";
+
+  } catch (error) {
+    console.error(error);
+    msg.textContent = "Unable to verify code. Try again!";
+  }
+}
+
+window.checkAccess = checkAccess;
 document.getElementById("registrationForm").addEventListener("submit", async function(e) {
   e.preventDefault();
 
