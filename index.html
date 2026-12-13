@@ -85,6 +85,16 @@ footer{text-align:center;padding:30px;background:#101a2b;color:#00eaff}
 </select>
 <button type="submit">SUBMIT REGISTRATION</button>
 </form>
+  <div class="box" id="roomAccess">
+  <h2>🎮 ROOM ACCESS</h2>
+  <input type="text" id="accessCode" placeholder="Enter Your Access Code">
+  <button onclick="checkAccess()">UNLOCK ROOM</button>
+  <p id="accessMessage"></p>
+  <div id="roomInfo" style="display:none;">
+    <p>Room ID: <span id="showRoomId"></span></p>
+    <p>Password: <span id="showRoomPassword"></span></p>
+  </div>
+  </div>
 <p id="message"></p>
 </section>
 
@@ -111,7 +121,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebas
 import {
   getFirestore,
   collection,
-  addDoc
+  addDoc,
+  doc,
+  getDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
