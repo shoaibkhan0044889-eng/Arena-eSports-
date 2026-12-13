@@ -231,6 +231,16 @@ loadLeaderboard();
         " | Prize Pool: ₹" + t.prize;
 
       card.append(title, details);
+      const joinBtn = document.createElement("button");
+
+joinBtn.textContent = "JOIN TOURNAMENT";
+joinBtn.className = "login-btn";
+
+joinBtn.onclick = () => {
+  joinTournament(t);
+};
+
+card.appendChild(joinBtn);
       container.appendChild(card);
     });
 
