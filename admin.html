@@ -65,6 +65,19 @@ th{color:#00e5ff}
 </div>
 
 <div id="dashboard">
+  <div class="box">
+  <h2>🎮 TOURNAMENT ROOM DETAILS</h2>
+
+  <input type="text" id="roomId" placeholder="Enter Room ID">
+
+  <input type="text" id="roomPassword" placeholder="Enter Room Password">
+
+  <button class="login-btn" id="saveRoomBtn">
+    SAVE ROOM DETAILS
+  </button>
+
+  <p id="roomMessage"></p>
+  </div>
 <div class="box">
 <h2>PLAYER REGISTRATIONS</h2>
 <button class="logout" id="logoutBtn">LOGOUT</button>
@@ -100,7 +113,13 @@ getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
-getFirestore,collection,getDocs,doc,updateDoc
+  getFirestore,
+  collection,
+  getDocs,
+  doc,
+  updateDoc,
+  setDoc,
+  getDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -117,6 +136,28 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 
 const ADMIN_UID="m0XQMVMx37egGLKc2nKmxsNShfK2";
+  document.getElementById("saveRoomBtn").onclick = async () => {
+  const roomId = document.getElementById("roomId").value.trim();
+  const roomPassword = document.getElementById("roomPassword").value.trim();
+  const roomMessage = document.getElementById("roomMessage");
+
+  if (!roomId || !roomPassword) {
+    roomMessage.textContent = "Enter Room ID and Password!";
+    return;
+  }
+
+  try {
+    await setDoc(doc(db, "roomSettings", "current"), {
+      roomId: roomId,
+      roomPassword: roomPassword
+    });
+
+    roomMessage.textContent = "Room details saved successfully!";
+  } catch (error) {
+    console.error(error);
+    roomMessage.textContent = "Error saving room details!";
+  }
+};
 
 const loginBox=document.getElementById("loginBox");
 const dashboard=document.getElementById("dashboard");
