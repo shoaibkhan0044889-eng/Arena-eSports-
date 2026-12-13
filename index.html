@@ -206,7 +206,10 @@ loadLeaderboard();
     const tournaments = [];
 
     snapshot.forEach((item) => {
-      tournaments.push(item.data());
+      tournaments.push({
+  id: item.id,
+  ...item.data()
+});
     });
 
     tournaments.sort((a, b) =>
