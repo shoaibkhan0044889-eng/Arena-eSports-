@@ -69,7 +69,31 @@ th{color:#00e5ff}
   <h2>🎮 TOURNAMENT ROOM DETAILS</h2>
 <div class="box">
   <h2>🏆 MANAGE LEADERBOARD</h2>
+<div class="box">
+  <h2>🎮 CREATE TOURNAMENT</h2>
 
+  <input type="text" id="tName" placeholder="Tournament Name">
+
+  <input type="date" id="tDate">
+
+  <input type="time" id="tTime">
+
+  <select id="tMode">
+    <option value="Solo">Solo</option>
+    <option value="Duo">Duo</option>
+    <option value="Squad">Squad</option>
+  </select>
+
+  <input type="number" id="tFee" placeholder="Entry Fee (₹)">
+
+  <input type="number" id="tPrize" placeholder="Prize Pool (₹)">
+
+  <button class="login-btn" id="createTournament">
+    CREATE TOURNAMENT
+  </button>
+
+  <p id="tMessage"></p>
+</div>
   <input type="text" id="lbName" placeholder="Player Name">
 
   <input type="text" id="lbUID" placeholder="Game UID">
