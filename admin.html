@@ -176,7 +176,39 @@ const ADMIN_UID="m0XQMVMx37egGLKc2nKmxsNShfK2";
     roomMessage.textContent = "Error saving room details!";
   }
 };
+document.getElementById("saveLeaderboard").onclick = async () => {
+  const name = document.getElementById("lbName").value.trim();
+  const uid = document.getElementById("lbUID").value.trim();
+  const rank = Number(document.getElementById("lbRank").value);
+  const kills = Number(document.getElementById("lbKills").value);
+  const points = Number(document.getElementById("lbPoints").value);
+  const msg = document.getElementById("lbMessage");
 
+  if (!name || !uid || !rank || rank < 1 ||
+      kills < 0 || points < 0 ||
+      document.getElementById("lbKills").value === "" ||
+      document.getElementById("lbPoints").value === "") {
+    msg.textContent = "Please enter valid player details!";
+    return;
+  }
+
+  try {
+    await setDoc(doc(db, "leaderboard", uid), {
+      name: name,
+      uid: uid,
+      rank: rank,
+      kills: kills,
+      points: points,
+      updatedAt: new Date().toISOString()
+    });
+
+    msg.textContent = "Leaderboard result saved successfully!";
+
+  } catch (error) {
+    console.error(error);
+    msg.textContent = "Failed to save result!";
+  }
+};
 const loginBox=document.getElementById("loginBox");
 const dashboard=document.getElementById("dashboard");
 const message=document.getElementById("message");
