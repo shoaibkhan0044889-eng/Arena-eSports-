@@ -221,5 +221,28 @@ document.getElementById("registrationForm").addEventListener("submit", async fun
   }
 });
 </script>
+  <div class="box" id="leaderboard">
+  <h2>🏆 ARENA ESPORTS LEADERBOARD</h2>
+
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Player</th>
+          <th>UID</th>
+          <th>Kills</th>
+          <th>Points</th>
+        </tr>
+      </thead>
+
+      <tbody id="leaderboardData">
+        <tr>
+          <td colspan="5">Loading Leaderboard...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  </div>
 </body>
 </html>
