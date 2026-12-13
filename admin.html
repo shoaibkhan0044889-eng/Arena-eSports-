@@ -231,6 +231,14 @@ reject.className="reject";
 reject.onclick=()=>updateStatus(player.id,"Rejected");
 
 action.append(approve,reject);
+
+if(status==="Approved"){
+  const accessBtn=document.createElement("button");
+  accessBtn.textContent="GENERATE CODE";
+  accessBtn.className="approve";
+  accessBtn.onclick=()=>generateAccessCode(player.id,p);
+  action.appendChild(accessBtn);
+}
 row.appendChild(action);
 tbody.appendChild(row);
 });
@@ -240,7 +248,42 @@ tbody.innerHTML="<tr><td colspan='7'>Error loading registrations.</td></tr>";
 console.error(error);
 }
 }
+async function generateAccessCode(playerId, player){
 
+  try {
+    const roomSnap = await getDoc(doc(db, "roomSettings", "current"));
+
+    if (!roomSnap.exists()) {
+      alert("First save Room ID and Password!");
+      return;
+    }
+
+    const room = roomSnap.data();
+
+    const randomBytes = new Uint8Array(16);
+    crypto.getRandomValues(randomBytes);
+
+    const code = Array.from(randomBytes)
+      .map(b => b.toString(16).padStart(2, "0"))
+      .join("");
+
+    await setDoc(doc(db, "roomAccess", code), {
+      accessCode: code,
+      registrationId: playerId,
+      playerName: player.name,
+      mobile: player.mobile,
+      roomId: room.roomId,
+      roomPassword: room.roomPassword,
+      createdAt: new Date().toISOString()
+    });
+
+    alert("PLAYER ACCESS CODE:\n\n" + code);
+
+  } catch (error) {
+    console.error(error);
+    alert("Code generation failed: " + error.message);
+  }
+}
 async function updateStatus(id,status){
 try{
 await updateDoc(doc(db,"registrations",id),{status:status});
