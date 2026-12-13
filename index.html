@@ -192,6 +192,55 @@ window.register = register;
 }
 
 loadLeaderboard();
+  async function loadTournaments() {
+  const container = document.getElementById("tournamentList");
+
+  try {
+    const snapshot = await getDocs(collection(db, "tournaments"));
+
+    if (snapshot.empty) {
+      container.innerHTML = "<p>No upcoming tournaments yet.</p>";
+      return;
+    }
+
+    const tournaments = [];
+
+    snapshot.forEach((item) => {
+      tournaments.push(item.data());
+    });
+
+    tournaments.sort((a, b) =>
+      (a.date + a.time).localeCompare(b.date + b.time)
+    );
+
+    container.innerHTML = "";
+
+    tournaments.forEach((t) => {
+      const card = document.createElement("div");
+      card.className = "box";
+
+      const title = document.createElement("h3");
+      title.textContent = "🏆 " + t.name;
+
+      const details = document.createElement("p");
+      details.textContent =
+        "📅 " + t.date +
+        " | ⏰ " + t.time +
+        " | 🎮 " + t.mode +
+        " | Entry Fee: ₹" + t.fee +
+        " | Prize Pool: ₹" + t.prize;
+
+      card.append(title, details);
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error(error);
+    container.textContent = "Unable to load tournaments.";
+  }
+}
+
+loadTournaments();
 async function checkAccess() {
   const code = document.getElementById("accessCode").value.trim();
   const msg = document.getElementById("accessMessage");
@@ -267,6 +316,13 @@ document.getElementById("registrationForm").addEventListener("submit", async fun
   }
 });
 </script>
+  <div class="box" id="tournaments">
+  <h2>🏆 UPCOMING TOURNAMENTS</h2>
+
+  <div id="tournamentList">
+    <p>Loading Tournaments...</p>
+  </div>
+  </div>
   <div class="box" id="leaderboard">
   <h2>🏆 ARENA ESPORTS LEADERBOARD</h2>
 
