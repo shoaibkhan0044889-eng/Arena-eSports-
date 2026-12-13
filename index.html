@@ -105,55 +105,70 @@ footer{text-align:center;padding:30px;background:#101a2b;color:#00eaff}
 <h3>ARENA ESPORTS</h3>
 <p>Play Fair. Fight Hard. Become Legend.</p>
 </footer>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
-<script>
-function register(mode){
-document.getElementById("mode").value=mode;
-document.getElementById("registration").scrollIntoView({behavior:"smooth"});
-}
+import {
+  getFirestore,
+  collection,
+  addDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-document.getElementById("registrationForm").addEventListener("submit",function(e){
-e.preventDefault();
-
-const mobile=document.getElementById("mobile").value.trim();
-if(!/^\d{10}$/.test(mobile)){
-alert("Enter a valid 10 digit mobile number");
-return;
-}
-
-const data={
-name:document.getElementById("playerName").value,
-gameName:document.getElementById("gameName").value,
-uid:document.getElementById("gameUID").value,
-mobile:mobile,
-mode:document.getElementById("mode").value
+const firebaseConfig = {
+  apiKey: "AIzaSyANxoqFwKTEM6MN3wLKoUufSjiOHKpGGjo",
+  authDomain: "arena-esports-4e048.firebaseapp.com",
+  projectId: "arena-esports-4e048",
+  storageBucket: "arena-esports-4e048.firebasestorage.app",
+  messagingSenderId: "164974122528",
+  appId: "1:164974122528:web:dba2a18d046c1fed5e4e45"
 };
 
-let registrations=JSON.parse(localStorage.getItem("arenaRegistrations")||"[]");
-registrations.push(data);
-localStorage.setItem("arenaRegistrations",JSON.stringify(registrations));
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
-document.getElementById("message").textContent="Registration saved on this device!";
-this.reset();
-});
-</script>
-  <script type="module">to 
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
-  import { getFirestore } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+function register(mode) {
+  document.getElementById("mode").value = mode;
+  document.getElementById("registration").scrollIntoView({
+    behavior: "smooth"
+  });
+}
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyANxoqFwKTEM6MN3wLKoUufSjiOHKpGGjo",
-    authDomain: "arena-esports-4e048.firebaseapp.com",
-    projectId: "arena-esports-4e048",
-    storageBucket: "arena-esports-4e048.firebasestorage.app",
-    messagingSenderId: "164974122528",
-    appId: "1:164974122528:web:dba2a18d046c1fed5e4e45"
+window.register = register;
+
+document.getElementById("registrationForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const mobile = document.getElementById("mobile").value.trim();
+
+  if (!/^\d{10}$/.test(mobile)) {
+    alert("Enter a valid 10 digit mobile number");
+    return;
+  }
+
+  const data = {
+    name: document.getElementById("playerName").value.trim(),
+    gameName: document.getElementById("gameName").value.trim(),
+    uid: document.getElementById("gameUID").value.trim(),
+    mobile: mobile,
+    mode: document.getElementById("mode").value,
+    createdAt: new Date().toISOString()
   };
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+  try {
+    await addDoc(collection(db, "registrations"), data);
 
-  console.log("Firebase connected!");
-  </script>
+    document.getElementById("message").textContent =
+      "Registration submitted successfully!";
+
+    this.reset();
+
+  } catch (error) {
+    console.error("Registration error:", error);
+
+    document.getElementById("message").textContent =
+      "Registration failed. Please try again.";
+  }
+});
+</script>
 </body>
 </html>
