@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARENA ESPORTS | Admin Panel</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:20px;
+  background:#080b14;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+.container{max-width:1100px;margin:40px auto}
+h1{color:#00e5ff}
+.box{
+  background:#141b2d;
+  padding:25px;
+  border-radius:12px;
+  margin-bottom:20px;
+}
+input{
+  width:100%;
+  padding:14px;
+  margin:10px 0;
+  border:0;
+  border-radius:6px;
+}
+button{
+  padding:12px 18px;
+  border:0;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:bold;
+  margin:4px;
+}
+.login-btn{background:#00e5ff}
+.approve{background:#00c853}
+.reject{background:#ff5252;color:white}
+.logout{background:#ff5252;color:white}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{padding:13px;border-bottom:1px solid #30394d;text-align:left}
+th{color:#00e5ff}
+.table-wrap{overflow-x:auto}
+#dashboard{display:none}
+#message{color:#ffcc00}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>ARENA ESPORTS 👑</h1>
+<p>ADMIN CONTROL PANEL</p>
+
+<div class="box" id="loginBox">
+<h2>Admin Login</h2>
+<input type="email" id="email" placeholder="Admin Email">
+<input type="password" id="password" placeholder="Password">
+<button class="login-btn" id="loginBtn">LOGIN</button>
+<p id="message"></p>
+</div>
+
+<div id="dashboard">
+<div class="box">
+<h2>PLAYER REGISTRATIONS</h2>
+<button class="logout" id="logoutBtn">LOGOUT</button>
+<button class="login-btn" id="refreshBtn">REFRESH</button>
+<p id="count">Loading...</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>NAME</th>
+<th>GAME NAME</th>
+<th>UID</th>
+<th>MOBILE</th>
+<th>MODE</th>
+<th>STATUS</th>
+<th>ACTION</th>
+</tr>
+</thead>
+<tbody id="players"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+</div>
+
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+import {
+getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+getFirestore,collection,getDocs,doc,updateDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyANxoqFwKTEM6MN3wLKoUufSjiOHKpGGjo",
+authDomain: "arena-esports-4e048.firebaseapp.com",
+projectId: "arena-esports-4e048",
+storageBucket: "arena-esports-4e048.firebasestorage.app",
+messagingSenderId: "164974122528",
+appId: "1:164974122528:web:dba2a18d046c1fed5e4e45"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const ADMIN_UID="WiUo6TIJMWdYkNegesU0y5hm3j32";
+
+const loginBox=document.getElementById("loginBox");
+const dashboard=document.getElementById("dashboard");
+const message=document.getElementById("message");
+
+document.getElementById("loginBtn").onclick=async()=>{
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+
+try{
+await signInWithEmailAndPassword(auth,email,password);
+}catch(error){
+message.textContent="Login failed: "+error.message;
+}
+};
+
+onAuthStateChanged(auth,async(user)=>{
+if(user && user.uid===ADMIN_UID){
+loginBox.style.display="none";
+dashboard.style.display="block";
+await loadPlayers();
+}else{
+loginBox.style.display="block";
+dashboard.style.display="none";
+if(user){
+await signOut(auth);
+message.textContent="Access denied!";
+}
+}
+});
+
+async function loadPlayers(){
+const tbody=document.getElementById("players");
+tbody.innerHTML="<tr><td colspan='7'>Loading...</td></tr>";
+
+try{
+const snapshot=await getDocs(collection(db,"registrations"));
+tbody.innerHTML="";
+document.getElementById("count").textContent=
+"Total Registrations: "+snapshot.size;
+
+if(snapshot.empty){
+tbody.innerHTML="<tr><td colspan='7'>No registrations yet.</td></tr>";
+return;
+}
+
+snapshot.forEach((player)=>{
+const p=player.data();
+const status=p.status||"Pending";
+
+const row=document.createElement("tr");
+
+[
+p.name,p.gameName,p.uid,p.mobile,p.mode,status
+].forEach(value=>{
+const cell=document.createElement("td");
+cell.textContent=value||"-";
+row.appendChild(cell);
+});
+
+const action=document.createElement("td");
+
+const approve=document.createElement("button");
+approve.textContent="APPROVE";
+approve.className="approve";
+approve.onclick=()=>updateStatus(player.id,"Approved");
+
+const reject=document.createElement("button");
+reject.textContent="REJECT";
+reject.className="reject";
+reject.onclick=()=>updateStatus(player.id,"Rejected");
+
+action.append(approve,reject);
+row.appendChild(action);
+tbody.appendChild(row);
+});
+
+}catch(error){
+tbody.innerHTML="<tr><td colspan='7'>Error loading registrations.</td></tr>";
+console.error(error);
+}
+}
+
+async function updateStatus(id,status){
+try{
+await updateDoc(doc(db,"registrations",id),{status:status});
+alert("Player "+status+"!");
+await loadPlayers();
+}catch(error){
+alert("Update failed: "+error.message);
+}
+}
+
+document.getElementById("refreshBtn").onclick=loadPlayers;
+
+document.getElementById("logoutBtn").onclick=async()=>{
+await signOut(auth);
+};
+</script>
+
+</body>
+</html>
